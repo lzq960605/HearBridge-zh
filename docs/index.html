@@ -438,6 +438,36 @@ function initCopy(){
   });
 }
 initLang();initCopy();
+/* zh-CN: translate the ESP Web Tools install dialog (third-party shadow DOM stays English). */
+(function(){
+  var ZH={
+    "Installing":"正在安装","Erasing":"正在擦除","Preparing installation":"正在准备安装","Wrapping up":"正在收尾",
+    "This will take":"预计需要","2 minutes":"2 分钟","a minute":"约 1 分钟",
+    "Keep this page visible for fastest installation.":"请保持本页面可见，以获得最快安装速度。",
+    "Installation complete!":"安装完成！","Close":"关闭","Back":"返回","Logs":"日志",
+    "Confirm Installation":"确认安装","Cancel":"取消","Continue":"继续","Install":"安装",
+    "Downloading firmware":"正在下载固件","Connecting...":"正在连接…","Connected":"已连接",
+    "Installation failed":"安装失败","Try again":"重试"
+  };
+  var seen=new WeakMap();
+  function trText(n){
+    var cur=n.nodeValue; if(cur===seen.get(n)) return;
+    var k=cur.trim(), rep=ZH[k]; if(!rep){ seen.set(n,cur); return; }
+    var m=cur.match(/^(\s*)([\s\S]*?)(\s*)$/); n.__zhOut=m[1]+rep+m[3]; seen.set(n,n.__zhOut); n.nodeValue=n.__zhOut;
+  }
+  function walk(root,depth){
+    if(!root||depth>8) return;
+    var w=document.createTreeWalker(root,NodeFilter.SHOW_TEXT,null,false),n;
+    while((n=w.nextNode())) trText(n);
+    var els=root.querySelectorAll?root.querySelectorAll('*'):[];
+    for(var i=0;i<els.length;i++){ if(els[i].shadowRoot) walk(els[i].shadowRoot,depth+1); }
+  }
+  function scan(){ if(typeof LANG!=='undefined'&&LANG==='zh'){ var b=document.querySelectorAll('esp-web-install-button'); for(var i=0;i<b.length;i++){ if(b[i].shadowRoot) walk(b[i].shadowRoot,0); } } }
+  setInterval(scan,350);
+  document.addEventListener('click',function(){setTimeout(scan,500);setTimeout(scan,1500);},true);
+  window.__zhEspScan=scan;
+})();
+
 </script>
 </body>
 </html>
